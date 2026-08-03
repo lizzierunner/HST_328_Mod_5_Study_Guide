@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Liberation Line — Module 5 Study Zine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDE3CE;
+    --paper-dark:#E2D5B8;
+    --ink:#1B1712;
+    --magenta:#D6336C;
+    --mustard:#E2A33D;
+    --plum:#4B2142;
+    --teal-line: rgba(27,23,18,0.15);
+    --good:#3F6B3F;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Libre Baskerville', Georgia, serif;
+    min-height:100vh;
+    padding:0 0 60px;
+  }
+  ::selection{ background:var(--magenta); color:var(--paper); }
+  :focus-visible{ outline:3px solid var(--magenta); outline-offset:2px; }
+
+  /* MASTHEAD */
+  .masthead{
+    background:var(--ink);
+    color:var(--paper);
+    padding:22px 16px 18px;
+    border-bottom:6px solid var(--magenta);
+    position:relative;
+    overflow:hidden;
+  }
+  .masthead::after{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(115deg, rgba(214,51,108,0.08) 0 2px, transparent 2px 26px);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--mustard);
+    display:flex;
+    justify-content:space-between;
+    max-width:720px;
+    margin:0 auto 6px;
+  }
+  h1.title{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    text-transform:uppercase;
+    font-size:clamp(34px, 9vw, 56px);
+    line-height:0.92;
+    letter-spacing:0.5px;
+    margin:0 auto;
+    max-width:720px;
+    text-align:center;
+  }
+  h1.title span{ color:var(--magenta); }
+  .subhead{
+    font-family:'Courier Prime', monospace;
+    text-align:center;
+    max-width:720px;
+    margin:8px auto 0;
+    font-size:13px;
+    color:var(--paper-dark);
+  }
+
+  /* PROGRESS PIN BAR */
+  .pinbar{
+    max-width:760px;
+    margin:16px auto 0;
+    padding:0 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .pin{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    background:var(--mustard);
+    color:var(--ink);
+    border-radius:50%;
+    width:52px; height:52px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    border:2px solid var(--ink);
+    box-shadow:2px 2px 0 var(--ink);
+    text-align:center;
+    line-height:1.1;
+    font-weight:700;
+  }
+  .track{
+    flex:1;
+    background:rgba(27,23,18,0.12);
+    border:2px solid var(--ink);
+    height:16px;
+    position:relative;
+    overflow:hidden;
+  }
+  .track-fill{
+    height:100%;
+    background:var(--magenta);
+    width:0%;
+    transition:width .5s ease;
+  }
+  .track-label{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    white-space:nowrap;
+  }
+
+  /* NAV TABS */
+  nav.tabs{
+    max-width:760px;
+    margin:18px auto 0;
+    padding:0 16px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .tab-btn{
+    font-family:'Courier Prime', monospace;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:var(--paper);
+    border:2px solid var(--ink);
+    padding:9px 12px;
+    cursor:pointer;
+    color:var(--ink);
+    transform:rotate(var(--r,0deg));
+  }
+  .tab-btn:nth-child(1){--r:-1deg;}
+  .tab-btn:nth-child(2){--r:0.8deg;}
+  .tab-btn:nth-child(3){--r:-0.6deg;}
+  .tab-btn:nth-child(4){--r:1deg;}
+  .tab-btn:nth-child(5){--r:-0.4deg;}
+  .tab-btn.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  .tab-btn .count{
+    font-family:'Courier Prime', monospace;
+    color:var(--magenta);
+  }
+  .tab-btn.active .count{ color:var(--mustard); }
+
+  main{
+    max-width:760px;
+    margin:20px auto 0;
+    padding:0 16px;
+  }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; animation:rise .35s ease; }
+  @keyframes rise{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:14px;
+    border-bottom:3px solid var(--ink);
+    padding-bottom:8px;
+  }
+  .section-head h2{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    text-transform:uppercase;
+    font-size:26px;
+    margin:0;
+  }
+  .section-head p{
+    font-family:'Courier Prime', monospace;
+    font-size:11.5px;
+    margin:0 0 14px;
+    color:var(--plum);
+  }
+
+  /* TIMELINE */
+  .timeline-item{
+    display:flex;
+    gap:12px;
+    padding:12px 10px;
+    border:2px solid var(--ink);
+    background:var(--paper);
+    margin-bottom:10px;
+    position:relative;
+  }
+  .timeline-item.done{ background:rgba(63,107,63,0.08); border-color:var(--good); }
+  .year-chip{
+    font-family:'Anton', sans-serif;
+    font-size:20px;
+    background:var(--plum);
+    color:var(--paper);
+    padding:4px 8px;
+    height:fit-content;
+    min-width:64px;
+    text-align:center;
+    flex-shrink:0;
+  }
+  .timeline-item.done .year-chip{ background:var(--good); }
+  .ti-body h3{ margin:0 0 4px; font-size:16px; }
+  .ti-body p{ margin:0; font-size:14.5px; line-height:1.45; }
+  .check-btn{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    background:none;
+    border:2px solid var(--ink);
+    padding:4px 8px;
+    cursor:pointer;
+    align-self:flex-start;
+    flex-shrink:0;
+    white-space:nowrap;
+  }
+  .timeline-item.done .check-btn{ background:var(--good); color:var(--paper); border-color:var(--good); }
+
+  /* FLASHCARDS */
+  .card-wrap{
+    perspective:1000px;
+    height:230px;
+    margin-bottom:16px;
+  }
+  .card{
+    position:relative;
+    width:100%; height:100%;
+    transform-style:preserve-3d;
+    transition:transform .5s;
+    cursor:pointer;
+  }
+  .card.flipped{ transform:rotateY(180deg); }
+  .face{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    border:3px solid var(--ink);
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    box-shadow:5px 5px 0 var(--ink);
+  }
+  .face.front{ background:var(--mustard); }
+  .face.back{ background:var(--magenta); color:var(--paper); transform:rotateY(180deg); }
+  .face .tag{
+    font-family:'Courier Prime', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    margin-bottom:10px;
+    opacity:.75;
+  }
+  .face p{ font-size:17px; font-weight:700; line-height:1.35; margin:0; }
+  .face .hint{
+    margin-top:14px;
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    font-weight:400;
+    opacity:.7;
+  }
+  .card-controls{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:26px;
+  }
+  .nav-btn{
+    font-family:'Courier Prime', monospace;
+    font-weight:700;
+    background:var(--ink);
+    color:var(--paper);
+    border:2px solid var(--ink);
+    padding:10px 16px;
+    cursor:pointer;
+    font-size:13px;
+  }
+  .nav-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .know-btns{ display:flex; gap:8px; }
+  .know-btn{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    font-weight:700;
+    border:2px solid var(--ink);
+    background:var(--paper);
+    padding:8px 10px;
+    cursor:pointer;
+  }
+  .know-btn.got-it.active{ background:var(--good); color:var(--paper); border-color:var(--good); }
+  .know-btn.again.active{ background:var(--magenta); color:var(--paper); border-color:var(--magenta); }
+  .deck-counter{ font-family:'Courier Prime', monospace; font-size:12px; text-align:center; margin-bottom:10px; }
+
+  /* QUIZ */
+  .quiz-q{
+    border:2px solid var(--ink);
+    padding:16px;
+    margin-bottom:14px;
+    background:var(--paper);
+  }
+  .quiz-q h3{ font-size:15.5px; margin:0 0 10px; }
+  .opt{
+    display:block;
+    width:100%;
+    text-align:left;
+    font-family:'Libre Baskerville', serif;
+    font-size:14px;
+    background:var(--paper);
+    border:2px solid var(--ink);
+    padding:9px 10px;
+    margin-bottom:6px;
+    cursor:pointer;
+  }
+  .opt.correct{ background:var(--good); color:var(--paper); border-color:var(--good); }
+  .opt.wrong{ background:var(--magenta); color:var(--paper); border-color:var(--magenta); }
+  .opt:disabled{ cursor:default; }
+  .quiz-score{
+    font-family:'Anton', sans-serif;
+    font-size:22px;
+    text-align:center;
+    background:var(--ink);
+    color:var(--paper);
+    padding:14px;
+    margin-top:6px;
+  }
+  .reset-quiz{
+    display:block;
+    margin:12px auto 0;
+    font-family:'Courier Prime', monospace;
+    font-weight:700;
+    background:var(--mustard);
+    border:2px solid var(--ink);
+    padding:8px 14px;
+    cursor:pointer;
+  }
+
+  /* GLOSSARY */
+  input#glossSearch{
+    width:100%;
+    font-family:'Courier Prime', monospace;
+    font-size:14px;
+    padding:10px;
+    border:2px solid var(--ink);
+    background:var(--paper);
+    margin-bottom:14px;
+  }
+  .gloss-item{
+    border-bottom:1px dashed var(--teal-line);
+    padding:10px 0;
+  }
+  .gloss-item h3{
+    margin:0 0 3px;
+    font-size:15px;
+    color:var(--plum);
+  }
+  .gloss-item p{ margin:0; font-size:14px; line-height:1.4; }
+
+  /* READING LIST */
+  .read-item{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    border:2px solid var(--ink);
+    background:var(--paper);
+    padding:12px;
+    margin-bottom:10px;
+  }
+  .read-item.done{ background:rgba(63,107,63,0.08); }
+  .read-item input[type=checkbox]{
+    width:22px; height:22px;
+    flex-shrink:0;
+    accent-color:var(--good);
+    margin-top:2px;
+  }
+  .read-item .rt{ font-size:14.5px; font-weight:700; margin:0 0 3px; }
+  .read-item .rd{ font-size:13px; margin:0 0 4px; line-height:1.4; }
+  .read-item a{ font-family:'Courier Prime', monospace; font-size:12px; color:var(--magenta); word-break:break-all; }
+  .badge{
+    display:inline-block;
+    font-family:'Courier Prime', monospace;
+    font-size:10px;
+    background:var(--plum);
+    color:var(--paper);
+    padding:2px 6px;
+    margin-bottom:5px;
+  }
+
+  .stamp{
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    text-align:center;
+    margin-top:30px;
+    color:var(--plum);
+    opacity:.7;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card{ transition:none; }
+    .panel.active{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="eyebrow"><span>MODULE 5</span><span>HST 328</span></div>
+  <h1 class="title">The Liberation <span>Line</span></h1>
+  <div class="subhead">"TAKE THE STREET!" — a study zine for Women's Liberation, 1960–1977</div>
+</div>
+
+<div class="pinbar">
+  <div class="pin" id="pinPct">0%</div>
+  <div class="track"><div class="track-fill" id="trackFill"></div></div>
+  <div class="track-label" id="trackLabel">0 / 0 done</div>
+</div>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="timeline">📍 Timeline <span class="count" id="cTimeline"></span></button>
+  <button class="tab-btn" data-tab="cards">🗂 Flashcards <span class="count" id="cCards"></span></button>
+  <button class="tab-btn" data-tab="quiz">✅ Quiz</button>
+  <button class="tab-btn" data-tab="gloss">📖 Glossary</button>
+  <button class="tab-btn" data-tab="reading">🔗 Readings <span class="count" id="cReading"></span></button>
+</nav>
+
+<main>
+
+  <!-- TIMELINE -->
+  <section class="panel active" id="panel-timeline">
+    <div class="section-head">
+      <h2>Timeline</h2>
+    </div>
+    <p style="font-family:'Courier Prime',monospace; font-size:11.5px; margin:-8px 0 14px; color:var(--plum);">Tap "GOT IT" as you review each event. One card at a time — no pressure to remember it all today.</p>
+    <div id="timelineList"></div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section class="panel" id="panel-cards">
+    <div class="section-head"><h2>Flashcards</h2></div>
+    <div class="deck-counter" id="deckCounter">Card 1 of 16</div>
+    <div class="card-wrap">
+      <div class="card" id="flipCard">
+        <div class="face front">
+          <div class="tag">Question</div>
+          <p id="cardFront"></p>
+          <div class="hint">tap card to flip</div>
+        </div>
+        <div class="face back">
+          <div class="tag">Answer</div>
+          <p id="cardBack"></p>
+        </div>
+      </div>
+    </div>
+    <div class="card-controls">
+      <button class="nav-btn" id="prevCard">← Prev</button>
+      <div class="know-btns">
+        <button class="know-btn again" id="btnAgain">🔁 Again</button>
+        <button class="know-btn got-it" id="btnGotIt">✔ Got it</button>
+      </div>
+      <button class="nav-btn" id="nextCard">Next →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel" id="panel-quiz">
+    <div class="section-head"><h2>Quick Quiz</h2></div>
+    <p style="font-family:'Courier Prime',monospace; font-size:11.5px; margin:-8px 0 14px; color:var(--plum);">10 questions. Tap an answer to lock it in — feedback is instant.</p>
+    <div id="quizList"></div>
+    <div class="quiz-score" id="quizScore" style="display:none;"></div>
+    <button class="reset-quiz" id="resetQuiz">↺ Retake Quiz</button>
+  </section>
+
+  <!-- GLOSSARY -->
+  <section class="panel" id="panel-gloss">
+    <div class="section-head"><h2>Glossary</h2></div>
+    <input type="text" id="glossSearch" placeholder="Search a name or term...">
+    <div id="glossList"></div>
+  </section>
+
+  <!-- READING -->
+  <section class="panel" id="panel-reading">
+    <div class="section-head"><h2>Readings & Media</h2></div>
+    <p style="font-family:'Courier Prime',monospace; font-size:11.5px; margin:-8px 0 14px; color:var(--plum);">Check each off as you finish it. Login-gated links open in a new tab.</p>
+    <div id="readingList"></div>
+  </section>
+
+</main>
+
+<div class="stamp">✊ MADE FOR MODULE 5 &mdash; PROGRESS SAVES AUTOMATICALLY ✊</div>
+
+<script>
+/* ---------- DATA ---------- */
+const timelineData = [
+  {y:"1951", t:"Sanger meets Pincus", d:"Margaret Sanger has a get-acquainted dinner with scientist Gregory Pincus and asks him to devise an oral contraceptive."},
+  {y:"1960", t:"The Pill & The Twist", d:"The FDA approves the first birth control pill (Enovid). Same year, Chubby Checker's 'The Twist' sparks a dance craze that lets girls dance without a leading male partner."},
+  {y:"1962", t:"Sex and the Single Girl", d:"Helen Gurley Brown's bestseller urges young women to build careers and enjoy sex before marriage, challenging the double standard."},
+  {y:"1963", t:"Feminine Mystique & March on Washington", d:"Betty Friedan publishes The Feminine Mystique, naming the 'problem that has no name.' At the March on Washington, women leaders are excluded from the official speakers list."},
+  {y:"1964", t:"Civil Rights Act, Title VII", d:"Rep. Howard Smith adds 'sex' to the workplace discrimination ban — partly as a tactic to sink the bill. It passes anyway, banning sex discrimination in employment."},
+  {y:"1965–66", t:"Miniskirts & Movement Sexism", d:"Fashion shifts toward minis and tights. Inside civil rights groups like SNCC, women (Black and white) push back against being sidelined into 'supportive' roles."},
+  {y:"1966", t:"NOW Founded", d:"Angry over the EEOC's inaction, Betty Friedan and others found the National Organization for Women, writing its statement of purpose on a paper napkin."},
+  {y:"1968", t:"Miss America Protest", d:"Robin Morgan and other activists protest the pageant in Atlantic City, tossing girdles and curlers into a 'freedom trash can.' No bras were actually burned — the 'bra-burner' label was a myth that stuck."},
+  {y:"1969–70", t:"Radical Splinter Groups", d:"Groups like WITCH and Valerie Solanas's SCUM push more radical, separatist visions of liberation, while the broader movement debates strategy."},
+  {y:"1970", t:"Women's Strike for Equality", d:"On Aug 26 — the 50th anniversary of suffrage — Betty Friedan leads a march down Fifth Avenue. Denied a permit to use the street, marchers take it anyway: 'Take the street!'"},
+  {y:"1972", t:"ERA Passes Congress", d:"The Equal Rights Amendment clears the House and Senate and heads to the states for ratification, needing 38 of 50."},
+  {y:"1977", t:"ERA Stalls, Alice Paul Dies", d:"Alice Paul, who wrote the ERA in 1923 and fought for it for over 50 years, dies at 92. The amendment ultimately falls 3 states short of ratification."},
+];
+
+const flashData = [
+  {tag:"Pop Culture", q:"What 1960 dance craze let girls dance without needing a male partner to lead?", a:"The Twist (popularized by Chubby Checker)."},
+  {tag:"Medicine", q:"Who funded the research behind the birth control pill with over $2 million, having a personal stake in family planning research?", a:"Katharine McCormick, heir to the McCormick fortune."},
+  {tag:"Publishing", q:"What 1962 bestseller told single women to build careers, save money, and enjoy affairs before marrying late?", a:"Sex and the Single Girl by Helen Gurley Brown."},
+  {tag:"Publishing", q:"What 1963 book named 'the problem that has no name' among suburban housewives?", a:"The Feminine Mystique by Betty Friedan."},
+  {tag:"Politics", q:"Which representative added 'sex' to the Civil Rights Act's workplace discrimination ban — arguably as a tactic to kill the bill?", a:"Howard Smith of Virginia."},
+  {tag:"Politics", q:"What year did NOW (National Organization for Women) get founded, and by whom?", a:"1966, founded by Betty Friedan and other activists frustrated with the EEOC."},
+  {tag:"Protest", q:"What 1968 protest gave rise to the (inaccurate) 'bra-burner' stereotype?", a:"The Miss America pageant protest in Atlantic City, where activists threw girdles, curlers, and bras into a trash can — no bras were burned."},
+  {tag:"Protest", q:"What phrase did Betty Friedan shout during the 1970 Women's Strike for Equality march when denied a parade permit?", a:"'Take the street!'"},
+  {tag:"Civil Rights", q:"Name a Black civil rights organizer mentioned who was repeatedly beaten and jailed for voter registration work in Mississippi.", a:"Fannie Lou Hamer (also acceptable: Ella Baker, Carolyn Daniels)."},
+  {tag:"Civil Rights", q:"What did Stokely Carmichael reportedly say about the 'proper position' for women in the movement?", a:"That it was 'prone' — an infamous line reflecting sexism inside the civil rights movement."},
+  {tag:"Law", q:"What federal agency was created to enforce the Civil Rights Act's discrimination ban, but largely ignored sex discrimination complaints (like the airline stewardess rules)?", a:"The EEOC (Equal Employment Opportunity Commission)."},
+  {tag:"Amendment", q:"Who wrote the original text of the Equal Rights Amendment and spent 50 years pushing for it?", a:"Alice Paul."},
+  {tag:"Amendment", q:"How many states needed to ratify the ERA, and how short did it fall?", a:"38 states were needed; it fell 3 states short."},
+  {tag:"Radical Wing", q:"What did the acronym WITCH stand for, loosely, as a radical feminist group?", a:"A group styled after (and named to evoke) witches — allied with more separatist, theatrical 'kill-the-men' style protest tactics of the era's radical fringe."},
+  {tag:"Culture", q:"Who was the 90-lb British model who became the iconic 'sixties look' and openly disliked being called 'the figure of the future'?", a:"Twiggy (Leslie Hornby)."},
+  {tag:"Big Picture", q:"What birth control-related factor is described as a critical driver of the sexual revolution's momentum?", a:"The widespread availability of the Pill starting in 1960, which separated sex from pregnancy risk for the first time."},
+  {tag:"Medicine", q:"What made the early birth control pill risky compared to later versions?", a:"It had about 10x more estrogen than later versions, causing headaches, weight gain, and a higher risk of blood clots."},
+  {tag:"Culture", q:"What surprising side effect did the Pill's high estrogen dose have on the lingerie industry?", a:"C-cup bra sales rose 50% during the sixties."},
+  {tag:"Labor", q:"What workplace rules did airline stewardesses fight in the 1960s?", a:"Forced retirement for gaining weight, getting married, or turning 30."},
+  {tag:"Law", q:"What did the EEOC rule in 1965 about how newspapers could run job ads?", a:"Newspapers could no longer split ads into 'Male Help Wanted' and 'Female Help Wanted' sections."},
+  {tag:"Culture", q:"What 1968 Broadway musical embraced nudity, draft-card burning, and sexual openness as part of the cultural shift?", a:"Hair."},
+  {tag:"Radical Wing", q:"What did Valerie Solanas's SCUM pamphlets demand?", a:"That all men be killed, or at minimum that women stop having sex with them."},
+  {tag:"Politics", q:"Which congresswoman fought hardest to keep 'sex' in Title VII and warned she might have to leave Congress without more support?", a:"Martha Griffiths of Michigan."},
+  {tag:"Protest", q:"Which magazine did NOW activists target with a sit-in over sexist advertising, with signs reading 'This Ad Degrades Women'?", a:"Ladies' Home Journal."},
+  {tag:"Research", q:"About what fraction of women reported premarital sex in Alfred Kinsey's 1953 report?", a:"About a quarter."},
+  {tag:"Research", q:"By 1973, what percent of female college students reported having had premarital sex — nearly matching the male rate?", a:"76 percent."},
+  {tag:"Politics", q:"How many women sat in the 435-member U.S. House of Representatives in 1970?", a:"Ten (plus one in the Senate)."},
+  {tag:"Backlash", q:"What group did Jaquie Davison found to oppose the ERA and champion traditional homemaker roles?", a:"HOW — Happiness of Womanhood."},
+];
+
+const quizData = [
+  {q:"Who wrote The Feminine Mystique?", opts:["Helen Gurley Brown","Betty Friedan","Margaret Sanger","Robin Morgan"], correct:1},
+  {q:"What organization did Betty Friedan help found in 1966?", opts:["EEOC","WITCH","NOW","SCUM"], correct:2},
+  {q:"Which representative added 'sex' to the Civil Rights Act's Title VII?", opts:["Emanuel Celler","Howard Smith","James Scheur","Stokely Carmichael"], correct:1},
+  {q:"What actually happened at the 1968 Miss America protest?", opts:["Bras were burned on stage","Girdles and curlers went into a trash can, no bras burned","The pageant was cancelled","Robin Morgan won the crown"], correct:1},
+  {q:"What phrase did Friedan shout at the 1970 march when police tried to keep marchers on the sidewalk?", opts:["Equal pay now!","Take the street!","No more silence!","Sisterhood is powerful!"], correct:1},
+  {q:"Who funded much of the Pill's research with her personal fortune?", opts:["Katharine McCormick","Helen Gurley Brown","Gloria Steinem","Fannie Lou Hamer"], correct:0},
+  {q:"How many states short was the ERA of ratification when the effort stalled?", opts:["1","3","10","It passed"], correct:1},
+  {q:"Who wrote the original Equal Rights Amendment text and championed it for 50 years?", opts:["Alice Paul","Pauli Murray","Betty Friedan","Katharine McCormick"], correct:0},
+  {q:"What was the EEOC's early record on sex-discrimination complaints (like airline stewardess rules)?", opts:["Aggressively enforced them","Largely ignored/deprioritized them","Banned all stewardess jobs","Focused only on stewardesses"], correct:1},
+  {q:"Which civil rights organizer suffered kidney damage and blood clots after a brutal jailhouse beating for voter registration work?", opts:["Ella Baker","Fannie Lou Hamer","Carolyn Daniels","Daisy Bates"], correct:1},
+  {q:"What 1960 dance craze was described as the first popular dance letting girls move independently of a leading male partner?", opts:["The Mashed Potato","The Twist","The Watusi","The Swim"], correct:1},
+  {q:"Why was the early birth control pill risky, according to the chapter?", opts:["It had no side effects at all","It contained about 10x more estrogen than later versions, causing headaches, weight gain, and blood clots","It was untested on humans","It required daily injections"], correct:1},
+  {q:"What did sales of C-cup bras do during the 1960s as an odd side effect of the Pill's estrogen dose?", opts:["Dropped 50%","Stayed flat","Increased 50%","Were banned"], correct:2},
+  {q:"What was Twiggy's reaction when asked if she had 'the figure of the future'?", opts:["She said yes proudly","She said 'It's not really what you call a figure, is it?'","She refused to answer","She said she wanted to gain weight"], correct:1},
+  {q:"Why, according to the chapter, might Rep. Howard Smith have added 'sex' to the Civil Rights Act's Title VII?", opts:["He was a devoted feminist ally","It may have been a tactic to make the bill look absurd and help kill it","Alice Paul personally lobbied him for years","It was required by the Supreme Court"], correct:1},
+  {q:"What kind of jobs did airline stewardesses fight discriminatory rules about (forced retirement for weight gain, marriage, or turning 30)?", opts:["Pilot training programs","Their own stewardess jobs","Ground crew positions","Airline executive roles"], correct:1},
+  {q:"In 1965, the EEOC ruled that newspapers could no longer do what regarding job ads?", opts:["Print job ads at all","Split them into 'Male Help Wanted' and 'Female Help Wanted' sections","Charge for job ads","Require photos in job ads"], correct:1},
+  {q:"What Broadway musical, arriving in 1968, celebrated nudity, draft-card burning, and sexual openness as part of the cultural shift?", opts:["Hair","Grease","Godspell","A Chorus Line"], correct:0},
+  {q:"What group's pamphlets demanded that all men be killed or, at minimum, that women stop having sex with them?", opts:["NOW","WITCH","SCUM","HOW"], correct:2},
+  {q:"What best-selling 1962 book argued that single women should treat wild-oat-sowing and career ambition the way men traditionally had?", opts:["The Feminine Mystique","Sex and the Single Girl","Generation of Vipers","Loose Change"], correct:1},
+  {q:"What did Betty Friedan famously write NOW's statement of purpose on, at the founding conference?", opts:["A hotel napkin","A telegram","A press release","A chalkboard"], correct:0},
+  {q:"Which congresswoman fought hardest to keep 'sex' in Title VII, warning she'd have to leave Congress without more support?", opts:["Margaret Chase Smith","Martha Griffiths","Shirley Chisholm","Bella Abzug"], correct:1},
+  {q:"Which magazine did NOW activists stage a sit-in at over sexist advertising, with signs reading 'This Ad Degrades Women'?", opts:["Cosmopolitan","Ladies' Home Journal","Redbook","McCall's"], correct:1},
+  {q:"According to Alfred Kinsey's 1953 report, about what fraction of women had premarital sex?", opts:["Nearly all","About a quarter","Less than 5%","About half"], correct:1},
+  {q:"By 1973, what percent of female college students reported having had premarital sex, nearly matching men?", opts:["25%","50%","76%","95%"], correct:2},
+  {q:"When Morley Safer asked First Lady Betty Ford in 1975 what she'd do if her unmarried daughter had an affair, what did Ford say?", opts:["She'd be furious","She said she wouldn't be surprised — her daughter was 'a normal human being'","She refused to answer","She said it would never happen"], correct:1},
+  {q:"What group did Jaquie Davison found to oppose the ERA and defend traditional homemaker roles?", opts:["HOW (Happiness of Womanhood)","WITCH","SCUM","NOW"], correct:0},
+  {q:"How many women sat in the 435-member U.S. House of Representatives in 1970?", opts:["Zero","Ten","Fifty","One hundred"], correct:1},
+  {q:"What was Rep. Emanuel Celler's joking claim about who had 'the last word' in his household?", opts:["He always did","His wife did, as long as the words were 'Yes, dear'","They never argued","His mother-in-law did"], correct:1},
+];
+
+const glossData = [
+  {t:"Betty Friedan", d:"Author of The Feminine Mystique (1963); co-founder and first president of NOW; led the 1970 Women's Strike for Equality march."},
+  {t:"NOW (National Organization for Women)", d:"Founded 1966 by Friedan and others frustrated with the EEOC's inaction on sex discrimination — often called the beginning of the women's liberation movement."},
+  {t:"The Feminine Mystique", d:"Friedan's 1963 book naming the unspoken dissatisfaction of suburban housewives — 'the problem that has no name.'"},
+  {t:"The Pill", d:"Oral contraceptive approved by the FDA in 1960, developed by Gregory Pincus with McCormick funding; a major driver of the sexual revolution."},
+  {t:"Title VII / Civil Rights Act of 1964", d:"Banned employment discrimination on the basis of race, color, religion, national origin — and, thanks to Rep. Howard Smith's amendment, sex."},
+  {t:"EEOC", d:"Equal Employment Opportunity Commission, created to enforce the Civil Rights Act; slow to act on sex discrimination complaints."},
+  {t:"Miss America Protest (1968)", d:"Atlantic City demonstration where activists (led by Robin Morgan) threw 'feminine' items into a freedom trash can — origin of the (inaccurate) 'bra-burner' myth."},
+  {t:"WITCH", d:"A radical feminist protest group known for theatrical guerrilla-style actions in the late 1960s."},
+  {t:"SCUM", d:"'Society for Cutting Up Men' — radical pamphlet/group led by Valerie Solanas, who later shot Andy Warhol."},
+  {t:"ERA (Equal Rights Amendment)", d:"Constitutional amendment guaranteeing equal rights regardless of sex; passed Congress in 1972 but fell 3 states short of the 38 needed for ratification."},
+  {t:"Alice Paul", d:"Suffragist who authored the original ERA text in 1923 and campaigned for it until her death in 1977 at age 92."},
+  {t:"Women's Strike for Equality (1970)", d:"Aug 26 march down Fifth Avenue marking suffrage's 50th anniversary; famous for Friedan's cry 'Take the street!' when denied a parade permit."},
+  {t:"Helen Gurley Brown", d:"Author of Sex and the Single Girl (1962), which urged single women toward career, financial independence, and sexual freedom before marriage."},
+  {t:"Ella Baker / Fannie Lou Hamer", d:"Black civil rights organizers who fought for voting rights while also confronting sexism within the movement itself."},
+  {t:"'Problem that has no name'", d:"Friedan's term for the vague, unspoken dissatisfaction reported by many 1950s–60s suburban housewives."},
+  {t:"Double standard", d:"The social expectation that men could pursue premarital sex freely while women who did the same were stigmatized — a central target of 1960s sexual-revolution feminism."},
+  {t:"Consciousness-raising groups", d:"Informal gatherings where women shared personal experiences (marriage, sex, abortion, work) to reveal shared, systemic patterns rather than individual problems."},
+];
+
+const readingData = [
+  {t:"Chapter 19: 'The Sixties: The Pendulum Swings Back with a Vengeance'", d:"America's Women — covers the Pill, sexual revolution, civil rights-era women, the ERA, and the Miss America protest. (Already loaded into this app's content.)", link:null},
+  {t:"VitalSource Reading — Chapter 1", d:"Assigned excerpt from your course text.", link:"https://bookshelf.vitalsource.com/reader/books/9780307887931/epubcfi/6/12[%3Bvnd.vst.idref%3Dc01]!/4"},
+  {t:"VitalSource Reading — Chapter 2", d:"Assigned excerpt from your course text.", link:"https://bookshelf.vitalsource.com/reader/books/9780307887931/epubcfi/6/14[%3Bvnd.vst.idref%3Dc02]!/4"},
+  {t:"VitalSource Reading — Chapter 3", d:"Assigned excerpt from your course text.", link:"https://bookshelf.vitalsource.com/reader/books/9780307887931/epubcfi/6/16[%3Bvnd.vst.idref%3Dc03]!/4"},
+  {t:"Docuseek2 Documentary (ASU proxy)", d:"Documentary on women's liberation/feminist history — requires ASU login.", link:"https://docuseek2-com.ezproxy1.lib.asu.edu/wm-femsto"},
+  {t:"Lecture Transcript: Women in the 60s", d:"Your uploaded .pages transcript couldn't be read as text (it's Apple's binary format). Export it as .txt or .docx from Pages and re-upload if you want its content folded into this app.", link:null},
+];
+
+/* ---------- STATE ---------- */
+let state = {
+  timelineDone:{}, cardsKnown:{}, quizAnswers:{}, readingDone:{}
+};
+let cardIdx = 0;
+let flipped = false;
+
+async function loadState(){
+  try{
+    const res = await window.storage.get('module5-progress');
+    if(res && res.value) state = JSON.parse(res.value);
+  }catch(e){ /* first run, no saved state yet */ }
+  render();
+}
+async function saveState(){
+  try{ await window.storage.set('module5-progress', JSON.stringify(state)); }
+  catch(e){ console.error('save failed', e); }
+}
+
+/* ---------- TABS ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- TIMELINE ---------- */
+function renderTimeline(){
+  const list = document.getElementById('timelineList');
+  list.innerHTML = '';
+  timelineData.forEach((item,i)=>{
+    const done = !!state.timelineDone[i];
+    const div = document.createElement('div');
+    div.className = 'timeline-item' + (done?' done':'');
+    div.innerHTML = `
+      <div class="year-chip">${item.y}</div>
+      <div class="ti-body" style="flex:1;">
+        <h3>${item.t}</h3>
+        <p>${item.d}</p>
+      </div>
+      <button class="check-btn" data-i="${i}">${done?'✔ Reviewed':'Mark Reviewed'}</button>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.check-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const i = b.dataset.i;
+      state.timelineDone[i] = !state.timelineDone[i];
+      saveState(); render();
+    });
+  });
+}
+
+/* ---------- FLASHCARDS ---------- */
+function renderCard(){
+  const item = flashData[cardIdx];
+  document.getElementById('cardFront').textContent = item.q;
+  document.getElementById('cardBack').textContent = item.a;
+  document.getElementById('deckCounter').textContent = `Card ${cardIdx+1} of ${flashData.length}`;
+  document.getElementById('flipCard').classList.remove('flipped');
+  flipped = false;
+  document.getElementById('prevCard').disabled = cardIdx === 0;
+  document.getElementById('nextCard').disabled = cardIdx === flashData.length - 1;
+  const known = state.cardsKnown[cardIdx];
+  document.getElementById('btnGotIt').classList.toggle('active', known === 'got');
+  document.getElementById('btnAgain').classList.toggle('active', known === 'again');
+}
+document.getElementById('flipCard').addEventListener('click', ()=>{
+  flipped = !flipped;
+  document.getElementById('flipCard').classList.toggle('flipped', flipped);
+});
+document.getElementById('prevCard').addEventListener('click', ()=>{ if(cardIdx>0){cardIdx--; renderCard();} });
+document.getElementById('nextCard').addEventListener('click', ()=>{ if(cardIdx<flashData.length-1){cardIdx++; renderCard();} });
+document.getElementById('btnGotIt').addEventListener('click', ()=>{
+  state.cardsKnown[cardIdx] = 'got'; saveState(); renderCard(); renderCounts();
+});
+document.getElementById('btnAgain').addEventListener('click', ()=>{
+  state.cardsKnown[cardIdx] = 'again'; saveState(); renderCard(); renderCounts();
+});
+
+/* ---------- QUIZ ---------- */
+function renderQuiz(){
+  const list = document.getElementById('quizList');
+  list.innerHTML = '';
+  quizData.forEach((q,i)=>{
+    const answered = state.quizAnswers[i];
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    let optsHtml = '';
+    q.opts.forEach((opt,oi)=>{
+      let cls = 'opt';
+      if(answered !== undefined){
+        if(oi === q.correct) cls += ' correct';
+        else if(oi === answered) cls += ' wrong';
+      }
+      optsHtml += `<button class="${cls}" data-qi="${i}" data-oi="${oi}" ${answered!==undefined?'disabled':''}>${opt}</button>`;
+    });
+    div.innerHTML = `<h3>${i+1}. ${q.q}</h3>${optsHtml}`;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.opt').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const qi = b.dataset.qi;
+      state.quizAnswers[qi] = parseInt(b.dataset.oi);
+      saveState(); renderQuiz();
+    });
+  });
+  const answeredCount = Object.keys(state.quizAnswers).length;
+  const scoreBox = document.getElementById('quizScore');
+  if(answeredCount === quizData.length){
+    let correct = 0;
+    quizData.forEach((q,i)=>{ if(state.quizAnswers[i] === q.correct) correct++; });
+    scoreBox.style.display = 'block';
+    scoreBox.textContent = `SCORE: ${correct} / ${quizData.length}`;
+  } else {
+    scoreBox.style.display = 'none';
+  }
+}
+document.getElementById('resetQuiz').addEventListener('click', ()=>{
+  state.quizAnswers = {}; saveState(); renderQuiz();
+});
+
+/* ---------- GLOSSARY ---------- */
+function renderGloss(filter=''){
+  const list = document.getElementById('glossList');
+  list.innerHTML = '';
+  const f = filter.toLowerCase();
+  glossData.filter(g => g.t.toLowerCase().includes(f) || g.d.toLowerCase().includes(f))
+    .forEach(g=>{
+      const div = document.createElement('div');
+      div.className = 'gloss-item';
+      div.innerHTML = `<h3>${g.t}</h3><p>${g.d}</p>`;
+      list.appendChild(div);
+    });
+}
+document.getElementById('glossSearch').addEventListener('input', (e)=> renderGloss(e.target.value));
+
+/* ---------- READING ---------- */
+function renderReading(){
+  const list = document.getElementById('readingList');
+  list.innerHTML = '';
+  readingData.forEach((r,i)=>{
+    const done = !!state.readingDone[i];
+    const div = document.createElement('div');
+    div.className = 'read-item' + (done?' done':'');
+    div.innerHTML = `
+      <input type="checkbox" data-i="${i}" ${done?'checked':''}>
+      <div style="flex:1;">
+        ${r.link ? '<span class="badge">LOGIN REQUIRED</span><br>' : ''}
+        <div class="rt">${r.t}</div>
+        <div class="rd">${r.d}</div>
+        ${r.link ? `<a href="${r.link}" target="_blank" rel="noopener">Open link →</a>` : ''}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      const i = cb.dataset.i;
+      state.readingDone[i] = cb.checked;
+      saveState(); render();
+    });
+  });
+}
+
+/* ---------- COUNTS / PROGRESS ---------- */
+function renderCounts(){
+  const tDone = Object.values(state.timelineDone).filter(Boolean).length;
+  const cKnown = Object.values(state.cardsKnown).filter(v=>v==='got').length;
+  const rDone = Object.values(state.readingDone).filter(Boolean).length;
+  document.getElementById('cTimeline').textContent = `${tDone}/${timelineData.length}`;
+  document.getElementById('cCards').textContent = `${cKnown}/${flashData.length}`;
+  document.getElementById('cReading').textContent = `${rDone}/${readingData.length}`;
+
+  const totalItems = timelineData.length + flashData.length + readingData.length;
+  const totalDone = tDone + cKnown + rDone;
+  const pct = totalItems ? Math.round((totalDone/totalItems)*100) : 0;
+  document.getElementById('pinPct').textContent = pct + '%';
+  document.getElementById('trackFill').style.width = pct + '%';
+  document.getElementById('trackLabel').textContent = `${totalDone} / ${totalItems} done`;
+}
+
+function render(){
+  renderTimeline();
+  renderCard();
+  renderQuiz();
+  renderGloss(document.getElementById('glossSearch').value);
+  renderReading();
+  renderCounts();
+}
+
+loadState();
+</script>
+</body>
+</html>
